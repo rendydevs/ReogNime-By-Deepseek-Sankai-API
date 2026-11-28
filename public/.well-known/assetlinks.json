@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "site.reognime.app",
+      "sha256_cert_fingerprints": [
+        "CD:04:A6:01:D6:FB:7A:6D:B4:5A:FE:B8:7F:4F:5D:46:82:71:1B:BB:A5:C3:00:ED:61:A5:05:EC:52:32:58:5F",
+        "EC:2F:DC:AF:66:88:21:4A:10:F4:A6:6C:89:CE:C4:B5:CE:44:1D:E6:0C:2F:D4:BC:51:A2:E2:A7:C8:B7:5D:7E"
+      ]
+    }
+  }
+]

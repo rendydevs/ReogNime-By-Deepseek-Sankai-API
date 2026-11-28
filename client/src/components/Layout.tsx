@@ -201,17 +201,6 @@ export function Layout() {
             </NavLink>
             <button
               type="button"
-              className="mobile-nav-link mobile-donation-link"
-              onClick={() => {
-                setMenuOpen(false);
-                setDonationOpen(true);
-              }}
-            >
-              <span className="mobile-nav-index">13</span>
-              Dukung ReogNime
-            </button>
-            <button
-              type="button"
               className="mobile-nav-link mobile-chat-link"
               onClick={() => {
                 setMenuOpen(false);
@@ -220,6 +209,17 @@ export function Layout() {
             >
               <span className="mobile-nav-index">12</span>
               Chat admin
+            </button>
+            <button
+              type="button"
+              className="mobile-nav-link mobile-donation-link"
+              onClick={() => {
+                setMenuOpen(false);
+                setDonationOpen(true);
+              }}
+            >
+              <span className="mobile-nav-index">13</span>
+              Dukung ReogNime
             </button>
           </nav>
         )}

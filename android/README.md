@@ -1,58 +1,54 @@
 # ReogNime Android
 
-A Capacitor Android shell around the bundled ReogNime web app. It loads local
-HTML/JS assets (so the UI is not a remote WebView) and talks to the production
-API at `https://www.reognime.site/api/v1`.
-
-## Included
-
-- Native dark splash screen and launcher icon.
-- Dark status bar with light icons.
-- Android back button routed through the web history.
-- Bottom safe-area padding for the mobile dock.
-- Offline/network failures stay inside the app shell.
+ReogNime is a **Trusted Web Activity (TWA)** app. It opens the production PWA
+inside Chrome, so video embeds, popups, cookies, history, and browser
+caching behave exactly as they do in the browser. There is no `WebView` shell.
 
 ## Build
 
 Prerequisites: JDK 21 and Android SDK 36 with build-tools 36.0.0.
 
 ```bash
-# from the repository root
 export JAVA_HOME=/path/to/jdk-21
 export ANDROID_HOME=/path/to/Android/sdk
+npm run android:release
+```
+
+The signed release APK is written to:
+
+```text
+android/app/build/outputs/apk/release/app-release.apk
+```
+
+For a quick debug build:
+
+```bash
 npm run android:build
 ```
 
-The debug APK is written to:
+## Full-screen mode
+
+Chrome only hides its toolbar when the site proves ownership of the app through
+Digital Asset Links. The file is already included at:
 
 ```text
-android/app/build/outputs/apk/debug/app-debug.apk
+public/.well-known/assetlinks.json
 ```
 
-To open the native project in Android Studio:
+Deploy it with the website. It must be publicly reachable at:
 
-```bash
-npm run android:open
+```text
+https://www.reognime.site/.well-known/assetlinks.json
 ```
 
-To rebuild web assets and sync after changing `client/`:
+The file contains the debug and release certificate fingerprints and the
+package name `site.reognime.app`. Until it is deployed, the app still works as a
+Chrome Custom Tab, but the URL bar remains visible. After deployment, relaunch
+the app and Chrome verifies it automatically.
 
-```bash
-npm run android:sync
-```
+## Signing
 
-The Android build reads `client/.env.android`. It points the app at the
-production API, not at an emulator or `localhost`.
-
-## Release
-
-The debug APK is signed with the local debug key and is suitable for direct
-testing only. For Play Store distribution, create your own release keystore,
-configure signing in `android/app/build.gradle`, and build an App Bundle:
-
-```bash
-cd android
-./gradlew bundleRelease
-```
-
-Do not commit a release keystore or its passwords.
+The local release keystore and `android/keystore.properties` are intentionally
+not committed. Back them up; losing the key prevents Play Store updates. To use
+your own key, replace both files and update the SHA-256 fingerprint in
+`public/.well-known/assetlinks.json`.

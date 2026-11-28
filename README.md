@@ -277,18 +277,22 @@ Copy `.env.example` and adjust as needed. Server variables are read at runtime; 
 
 ## Android app
 
-![ReogNime Android app](docs/reognime-android.png)
+The Android app is a **Trusted Web Activity** that runs the production site in Chrome. That means the menus, video iframe, server picker, cookies, and browser history behave the same as in Chrome instead of inside an Android WebView.
 
-The repository includes a Capacitor Android app in [`android/`](android/README.md). It bundles the Vite frontend locally and uses the production API, with a native splash, dark system bars, back-button handling and safe-area padding.
+[Download ReogNime 1.1](ReogNime-1.1.apk)
+
+For full-screen mode (no Chrome address bar), deploy the included
+`public/.well-known/assetlinks.json` with the site. Until it is deployed, the APK
+opens as a Chrome Custom Tab and still works. The app package is
+`site.reognime.app`.
 
 ```bash
 export JAVA_HOME=/path/to/jdk-21
 export ANDROID_HOME=/path/to/Android/sdk
-npm run android:build
-# android/app/build/outputs/apk/debug/app-debug.apk
+npm run android:release
+# android/app/build/outputs/apk/release/app-release.apk
 ```
 
-The build reads `client/.env.android`, which points at `https://www.reognime.site/api/v1`. Use `npm run android:sync` after changing the web client. Debug APKs are for direct testing; configure your own release keystore for Play Store distribution.
 
 ## Crypto donations
 

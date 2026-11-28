@@ -15,9 +15,10 @@
     "typecheck": "tsc --noEmit -p client/tsconfig.json",
     "seo:sitemap": "node scripts/generate-sitemap.mjs",
     "build:android": "vite build --config client/vite.config.ts --mode android",
-    "android:sync": "npm run build:android && cap sync android",
+    "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
-    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug"
+    "android:build": "cd android && ./gradlew assembleDebug",
+    "android:release": "cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

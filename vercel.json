@@ -20,7 +20,7 @@
       "destination": "/index.html"
     },
     {
-      "source": "/:path((?!api/|_vercel/).*)",
+      "source": "/:path((?!api/|_vercel/|\\.well-known/).*)",
       "destination": "/index.html"
     }
   ]
