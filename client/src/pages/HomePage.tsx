@@ -215,6 +215,9 @@ export function HomePage() {
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
   const watchHistory = useWatchHistory();
   const heroRef = useRef<HTMLElement>(null);
+  const [wideViewport, setWideViewport] = useState(() =>
+    typeof window === 'undefined' ? true : window.matchMedia('(min-width: 901px)').matches,
+  );
 
   usePageSeo({
     title: 'Nonton Anime Sub Indo Tanpa Ribet — ReogNime',
@@ -284,7 +287,15 @@ export function HomePage() {
   }, [home.data?.data.featured, ongoing, completed]);
   const feature = features[active] ?? ongoing[0] ?? completed[0] ?? null;
 
-  const hdUrl = useHdArtwork(feature?.title);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 901px)');
+    const update = () => setWideViewport(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  const hdUrl = useHdArtwork(wideViewport ? feature?.title : null);
 
   useEffect(() => {
     if (active >= features.length) setActive(0);
@@ -354,18 +365,17 @@ export function HomePage() {
         aria-label="Sorotan anime"
       >
         <div className="cinema-motion" aria-hidden="true">
-          {features.map((item, index) => (
+          {feature ? (
             <div
-              key={item.slug}
-              className={`cinema-backdrop ${index === active ? 'is-active' : ''}`}
+              key={feature.slug}
+              className="cinema-backdrop is-active"
               style={{
-                '--cinema-banner': `url(${mediaUrl(item.slug === feature?.slug && hdUrl ? hdUrl : (item.banner || item.poster))})`,
-                '--cinema-poster': `url(${mediaUrl(item.poster || item.banner)})`,
-                animationDelay: `${index * -3.5}s`,
-                animationDuration: `${17 + index * 2.5}s`,
+                '--cinema-banner': `url(${mediaUrl(hdUrl || feature.banner || feature.poster)})`,
+                '--cinema-poster': `url(${mediaUrl(feature.poster || feature.banner)})`,
+                animationDuration: '20s',
               } as CSSProperties}
             />
-          ))}
+          ) : null}
           <div className="cinema-aurora cinema-aurora-a" />
           <div className="cinema-aurora cinema-aurora-b" />
           <div className="cinema-speedlines" />

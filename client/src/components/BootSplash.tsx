@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { LogoMark } from './Logo';
 
@@ -31,7 +32,7 @@ export function BootSplash() {
       seen = sessionStorage.getItem(INTRO_KEY) === '1';
     } catch {}
 
-    if (seen || window.matchMedia(REDUCED_MOTION).matches) {
+    if (Capacitor.isNativePlatform() || seen || window.matchMedia(REDUCED_MOTION).matches) {
       setPhase('done');
       return;
     }

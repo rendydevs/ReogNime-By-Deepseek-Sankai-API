@@ -1,7 +1,6 @@
 import { ArrowRight, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { LazyHdImage } from '../components/LazyHdImage';
 import { api } from '../lib/api';
 import { FORMAT_LABELS, formatScore, formatYear, genreLabel } from '../lib/format';
 import { useApi, useDocumentTitle } from '../lib/hooks';
@@ -248,11 +247,13 @@ export function TopPage() {
                         <Link to={`/anime/${anime.id}`} className="top-row">
                           <span className="top-row-rank">{String(rank).padStart(2, '0')}</span>
                           <span className="top-row-art">
-                            <LazyHdImage
-                              title={anime.title}
-                              fallback={anime.banner ?? anime.cover}
+                            <img
+                              src={mediaUrl(anime.banner ?? anime.cover)}
                               alt=""
+                              width={320}
+                              height={180}
                               loading={index < 3 ? 'eager' : 'lazy'}
+                              fetchPriority="auto"
                               decoding="async"
                               referrerPolicy="no-referrer"
                             />

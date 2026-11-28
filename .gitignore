@@ -8,3 +8,12 @@ server/data/library.json.tmp
 .env.local
 .env.*.local
 .vercel
+
+# Android / Capacitor build outputs
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/

@@ -24880,3 +24880,26 @@ html {
 .donation-crypto-label {
   margin-bottom: 7px;
 }
+
+/* Android app shell: keep the dock and floating controls above the system nav. */
+:root {
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobile-dock {
+  padding-bottom: calc(8px + var(--safe-bottom));
+}
+
+.back-to-top {
+  bottom: calc(22px + var(--safe-bottom));
+}
+
+.chat-fab {
+  bottom: calc(18px + var(--safe-bottom));
+}
+
+@media (max-width: 900px) {
+  .mobile-dock {
+    height: auto;
+  }
+}

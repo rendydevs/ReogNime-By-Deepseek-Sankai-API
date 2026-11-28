@@ -275,6 +275,21 @@ Copy `.env.example` and adjust as needed. Server variables are read at runtime; 
 | `OTAKUDESU_API_BASE` | `https://www.sankavollerei.web.id/anime` | Public Otakudesu provider base |
 | `OTAKUDESU_SITEMAP_URL` | `https://otakudesu.or.at/series-sitemap.xml` | Artwork repair sitemap |
 
+## Android app
+
+![ReogNime Android app](docs/reognime-android.png)
+
+The repository includes a Capacitor Android app in [`android/`](android/README.md). It bundles the Vite frontend locally and uses the production API, with a native splash, dark system bars, back-button handling and safe-area padding.
+
+```bash
+export JAVA_HOME=/path/to/jdk-21
+export ANDROID_HOME=/path/to/Android/sdk
+npm run android:build
+# android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+The build reads `client/.env.android`, which points at `https://www.reognime.site/api/v1`. Use `npm run android:sync` after changing the web client. Debug APKs are for direct testing; configure your own release keystore for Play Store distribution.
+
 ## Crypto donations
 
 The header heart, mobile menu, and footer open a **Dukung ReogNime** popup. It supports Indonesian QRIS/e-wallet donations through a hosted provider page, plus crypto:

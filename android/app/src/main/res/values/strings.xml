@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ReogNime</string>
+    <string name="title_activity_main">ReogNime</string>
+    <string name="package_name">site.reognime.app</string>
+    <string name="custom_url_scheme">site.reognime.app</string>
+</resources>
