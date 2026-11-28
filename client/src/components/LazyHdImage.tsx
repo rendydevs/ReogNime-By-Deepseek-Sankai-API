@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react';
-import { mediaUrl } from '../lib/media';
+import { imageProxyUrl, mediaUrl } from '../lib/media';
 import { useHdArtwork } from '../lib/useHdArtwork';
 
 interface LazyHdImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
@@ -16,6 +16,13 @@ export function LazyHdImage({ title, fallback, ...props }: LazyHdImageProps) {
   const ref = useRef<HTMLImageElement>(null);
   const [nearViewport, setNearViewport] = useState(false);
   const hdArtwork = useHdArtwork(nearViewport ? title : null);
+  const [fallbackSrc, setFallbackSrc] = useState(fallback);
+  const [proxyAttempted, setProxyAttempted] = useState(false);
+
+  useEffect(() => {
+    setFallbackSrc(fallback);
+    setProxyAttempted(false);
+  }, [fallback]);
 
   useEffect(() => {
     const node = ref.current;
@@ -37,5 +44,13 @@ export function LazyHdImage({ title, fallback, ...props }: LazyHdImageProps) {
     return () => observer.disconnect();
   }, []);
 
-  return <img {...props} ref={ref} src={mediaUrl(hdArtwork ?? fallback)} />;
+  const handleError = () => {
+    const proxied = imageProxyUrl(fallbackSrc);
+    if (!hdArtwork && !proxyAttempted && proxied && proxied !== fallbackSrc) {
+      setProxyAttempted(true);
+      setFallbackSrc(proxied);
+    }
+  };
+
+  return <img {...props} ref={ref} src={mediaUrl(hdArtwork ?? fallbackSrc)} onError={handleError} />;
 }

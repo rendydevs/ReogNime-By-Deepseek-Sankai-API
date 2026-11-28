@@ -28,6 +28,7 @@ import { LIBRARY_STATUSES, LibraryStore } from './lib/library.js';
 import { THREAD_STATUSES, ThreadStore } from './lib/threads.js';
 import { getLibraryStats } from './lib/libraryStats.js';
 import { AniListArtwork } from './lib/anilistArtwork.js';
+import { ImageProxy } from './lib/imageProxy.js';
 import { KitsuArtwork } from './lib/kitsuArtwork.js';
 import { OtakudesuService } from './lib/otakudesu.js';
 import { openApiDocument } from './openapi.js';
@@ -148,6 +149,7 @@ export async function createApp({
   trustProxy = Boolean(process.env.VERCEL),
   otakudesu = new OtakudesuService({ anilistArtwork: new AniListArtwork() }),
   kitsuArtwork = new KitsuArtwork(),
+  imageProxy = new ImageProxy(),
 } = {}) {
   const library = await new LibraryStore(libraryFile).init();
   const threads = await new ThreadStore(messagesFile).init();
@@ -244,6 +246,21 @@ export async function createApp({
         watch: { source: 'Otakudesu', provider: 'Sanka Vollerei' },
       },
     });
+  });
+
+  app.get('/api/v1/image', async (req, res) => {
+    const source = typeof req.query.url === 'string' ? req.query.url.trim() : '';
+    if (!ImageProxy.isAllowed(source)) {
+      throw new ApiError(422, 'INVALID_IMAGE_URL', 'URL gambar tidak diizinkan.');
+    }
+    const image = await imageProxy.get(source);
+    if (!image) throw new ApiError(502, 'IMAGE_UNAVAILABLE', 'Gambar tidak bisa diambil.');
+    res.set({
+      'Content-Type': image.contentType,
+      'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.send(Buffer.from(image.bytes));
   });
 
   app.get('/api/v1/artwork', async (req, res) => {

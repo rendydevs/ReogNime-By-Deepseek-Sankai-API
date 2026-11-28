@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { imageProxyUrl } from '../lib/media';
 
 interface OtakuPosterProps {
   title: string;
@@ -25,10 +26,24 @@ function hashTitle(title: string) {
 
 export function OtakuPoster({ title, poster, className = '', eager = false }: OtakuPosterProps) {
   const [failed, setFailed] = useState(false);
+  const [imageSrc, setImageSrc] = useState(poster);
+  const [proxyAttempted, setProxyAttempted] = useState(false);
 
   useEffect(() => {
     setFailed(false);
+    setImageSrc(poster);
+    setProxyAttempted(false);
   }, [poster]);
+
+  const handleImageError = () => {
+    const proxied = imageProxyUrl(imageSrc);
+    if (!proxyAttempted && proxied && proxied !== imageSrc) {
+      setProxyAttempted(true);
+      setImageSrc(proxied);
+      return;
+    }
+    setFailed(true);
+  };
 
   const hash = hashTitle(title);
   const palette = FALLBACK_PALETTES[hash % FALLBACK_PALETTES.length];
@@ -44,17 +59,17 @@ export function OtakuPoster({ title, poster, className = '', eager = false }: Ot
         <span>{title.slice(0, 1).toUpperCase()}</span>
         <small>ReogNime</small>
       </span>
-      {poster && !failed ? (
+      {imageSrc && !failed ? (
         <img
-          src={poster}
+          src={imageSrc}
           alt={`Poster ${title}`}
           width={460}
           height={690}
           loading={eager ? 'eager' : 'lazy'}
-          fetchPriority={eager ? 'high' : 'low'}
+          fetchPriority={eager ? 'high' : 'auto'}
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setFailed(true)}
+          onError={handleImageError}
         />
       ) : (
         <div className="otaku-poster-fallback" aria-label={`${title} — gambar tidak tersedia`}>

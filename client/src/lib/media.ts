@@ -14,3 +14,15 @@ export function mediaUrl(path: string | null | undefined): string {
     return path;
   }
 }
+
+
+/**
+ * Last-resort image URL through the ReogNime API. Only used after the original
+ * provider/CDN URL fails; the server validates the host and streams image bytes.
+ */
+export function imageProxyUrl(path: string | null | undefined): string {
+  if (!path) return '';
+  if (!/^https?:\/\//i.test(path)) return path;
+  if (/\/image\?url=/i.test(path)) return path;
+  return `${API_BASE}/image?url=${encodeURIComponent(path)}`;
+}

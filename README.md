@@ -77,6 +77,7 @@ The documented upstream home is `GET /anime/home`. A `/anime/homez` URL returns 
 - 30 upstream requests/minute hard guard (provider limit: 45), in-flight deduplication, stale-while-error cache, per-endpoint TTLs and a small cache cap.
 - Artwork repair against the current Otakudesu sitemap, plus designed typographic fallbacks.
 - **HD hero artwork:** exact-title Kitsu covers (3360×800) are fetched lazily through `/api/v1/artwork`, with a 1920×700 quality gate and a seven-day server cache. AniList and provider artwork are fallbacks.
+- **Image resilience:** if an allowlisted AniList, Kitsu, WordPress or Otakudesu image fails in the visitor browser, the poster retries once through `/api/v1/image`; the server validates the host/content type/size, caches bytes, and falls back to the typographic poster if that also fails.
 - Streaming URLs are sanitized; video is embedded from third-party mirrors and never proxied or stored.
 - Zod validation, structured errors, CORS, Helmet, compression, request logging and OpenAPI 3.1.
 - Local AniList archive API and persistent single-profile library.
@@ -391,7 +392,7 @@ The metadata is applied client-side because this is a Vite SPA. Google renders J
 ## Tests
 
 ```bash
-npm test        # 21 API, provider, relay, artwork, and Vercel-adapter tests
+npm test        # 23 API, provider, relay, artwork, and Vercel-adapter tests
 npm run typecheck
 npm run build
 ```
