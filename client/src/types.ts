@@ -280,6 +280,13 @@ export interface OtakuServerGroup {
   servers: OtakuEpisodeServer[];
 }
 
+export interface HdArtwork {
+  url: string;
+  width: number;
+  height: number;
+  provider: string;
+}
+
 export interface OtakuServiceStatus {
   upstream: string;
   artworkIndex: number;

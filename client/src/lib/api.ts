@@ -19,6 +19,7 @@ import type {
   OtakuHome,
   OtakuListMeta,
   OtakuScheduleDay,
+  HdArtwork,
   OtakuServiceStatus,
   OtakuUnlimitedGroup,
   PageMeta,
@@ -161,6 +162,10 @@ export interface ListOptions extends Partial<DiscoverFilters> {
 export const api = {
   home(signal?: AbortSignal) {
     return request<{ data: HomePayload }>('/home', { signal });
+  },
+
+  artwork(title: string, signal?: AbortSignal) {
+    return request<{ data: HdArtwork | null }>(`/artwork${queryString({ title })}`, { signal });
   },
 
   edition(signal?: AbortSignal) {

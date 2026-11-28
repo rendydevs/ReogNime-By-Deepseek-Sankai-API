@@ -60,8 +60,9 @@ export function AboutPage() {
           <h2>Sumber data.</h2>
           <p>
             Data tayangan berasal dari Otakudesu API. Arsip editorial dan katalog
-            tambahan menggunakan data AniList. Hak atas judul, gambar, dan video tetap
-            milik pemegang hak masing-masing.
+            tambahan menggunakan data AniList. Banner hero HD memakai artwork Kitsu
+            yang divalidasi ukurannya di server, dengan fallback AniList dan poster.
+            Hak atas judul, gambar, dan video tetap milik pemegang hak masing-masing.
           </p>
         </section>
 

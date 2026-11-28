@@ -28,6 +28,7 @@ import { LIBRARY_STATUSES, LibraryStore } from './lib/library.js';
 import { THREAD_STATUSES, ThreadStore } from './lib/threads.js';
 import { getLibraryStats } from './lib/libraryStats.js';
 import { AniListArtwork } from './lib/anilistArtwork.js';
+import { KitsuArtwork } from './lib/kitsuArtwork.js';
 import { OtakudesuService } from './lib/otakudesu.js';
 import { openApiDocument } from './openapi.js';
 import { createOtakudesuRouter } from './routes/otakudesu.js';
@@ -146,6 +147,7 @@ export async function createApp({
   rateLimitEnabled = process.env.NODE_ENV !== 'test',
   trustProxy = Boolean(process.env.VERCEL),
   otakudesu = new OtakudesuService({ anilistArtwork: new AniListArtwork() }),
+  kitsuArtwork = new KitsuArtwork(),
 } = {}) {
   const library = await new LibraryStore(libraryFile).init();
   const threads = await new ThreadStore(messagesFile).init();
@@ -242,6 +244,16 @@ export async function createApp({
         watch: { source: 'Otakudesu', provider: 'Sanka Vollerei' },
       },
     });
+  });
+
+  app.get('/api/v1/artwork', async (req, res) => {
+    const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
+    if (!title || title.length > 140) {
+      throw new ApiError(422, 'VALIDATION_ERROR', 'Judul untuk pencarian artwork wajib diisi (maksimal 140 karakter).');
+    }
+    const data = await kitsuArtwork.resolve(title);
+    res.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+    res.json({ data });
   });
 
   app.get('/api/v1/home', (req, res) => {

@@ -37,6 +37,7 @@ import { getIndonesianSynopsis } from '../lib/synopsis';
 import { resolveStreamingAnime, resolveStreamingEpisode } from '../lib/streamResolver';
 import { SITE_URL, breadcrumbJsonLd, pageGraph, usePageSeo } from '../lib/seo';
 import { mediaUrl } from '../lib/media';
+import { useHdArtwork } from '../lib/useHdArtwork';
 import type { Anime, Episode } from '../types';
 
 function DetailSkeleton() {
@@ -245,6 +246,7 @@ export function AnimeDetailPage() {
   const [watchBusy, setWatchBusy] = useState(false);
   const navigate = useNavigate();
   const anime = data?.data ?? null;
+  const hdArtwork = useHdArtwork(anime?.title);
   useDocumentTitle(anime ? `Nonton ${anime.title} Sub Indo` : 'Anime Sub Indo');
   usePageSeo(anime ? {
     title: `Nonton ${anime.title} Sub Indo — ReogNime`,
@@ -341,7 +343,7 @@ export function AnimeDetailPage() {
     <div className="detail-page">
       <section className="detail-hero">
         <div className="detail-hero-media">
-          <img src={mediaUrl(anime.banner ?? anime.cover)} alt="" loading="eager" decoding="async" />
+          <img src={mediaUrl(hdArtwork ?? anime.banner ?? anime.cover)} alt="" loading="eager" decoding="async" />
         </div>
         <div className="detail-hero-shade" />
         <div className="container detail-hero-inner">

@@ -76,6 +76,7 @@ The documented upstream home is `GET /anime/home`. A `/anime/homez` URL returns 
 - Normalized Otakudesu API under `/api/v1/otakudesu`; all responses wrapped in `{ data, meta }`.
 - 30 upstream requests/minute hard guard (provider limit: 45), in-flight deduplication, stale-while-error cache, per-endpoint TTLs and a small cache cap.
 - Artwork repair against the current Otakudesu sitemap, plus designed typographic fallbacks.
+- **HD hero artwork:** exact-title Kitsu covers (3360×800) are fetched lazily through `/api/v1/artwork`, with a 1920×700 quality gate and a seven-day server cache. AniList and provider artwork are fallbacks.
 - Streaming URLs are sanitized; video is embedded from third-party mirrors and never proxied or stored.
 - Zod validation, structured errors, CORS, Helmet, compression, request logging and OpenAPI 3.1.
 - Local AniList archive API and persistent single-profile library.
@@ -390,7 +391,7 @@ The metadata is applied client-side because this is a Vite SPA. Google renders J
 ## Tests
 
 ```bash
-npm test        # 19 API, provider, relay, artwork, and Vercel-adapter tests
+npm test        # 21 API, provider, relay, artwork, and Vercel-adapter tests
 npm run typecheck
 npm run build
 ```
@@ -403,7 +404,7 @@ npm run build
 - An auto-advancing featured pick (pauses on hover/focus), progress rails, a moving on-air ticker, staggered card entrances and scroll reveals.
 - **Top Anime** presents rating and popularity leaderboards, with an accessible all-genre/per-genre filter and rating badges on banner artwork.
 - All motion respects `prefers-reduced-motion`; content remains fully visible without animation.
-- AniList artwork enrichment upgrades streaming cards to high-resolution covers and wide hero banners, with provider artwork as the fallback.
+- Kitsu artwork enrichment supplies 3360×800 hero covers, matched by title and gated to at least 1920×700; AniList remains the fallback for cards, and the provider artwork remains the last fallback.
 - Dedicated typographic cover fallback so missing provider artwork never looks broken.
 - Dark mode is a complete palette, not an inverted filter.
 - The default is light paper; the header toggle switches to the dark palette.
@@ -415,7 +416,7 @@ npm run build
 - Streaming metadata is proxied; video streams are embedded from third-party hosts and are not stored or relayed by ReogNime.
 - Provider quota guarding is in-memory and per-instance.
 - Otakudesu data and video belong to their respective rights holders. Respect the provider’s terms and the rights of the works being linked.
-- Archive metadata and artwork come from AniList; the same caveat applies.
+- Archive metadata and artwork come from AniList; hero banners can be upgraded by Kitsu. The same rights caveat applies.
 
 ---
 

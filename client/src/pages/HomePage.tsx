@@ -11,6 +11,7 @@ import { dayLabel, formatRelativeTime, truncate } from '../lib/format';
 import { useApi, useDocumentTitle } from '../lib/hooks';
 import { usePageSeo } from '../lib/seo';
 import { mediaUrl } from '../lib/media';
+import { useHdArtwork } from '../lib/useHdArtwork';
 import { useWatchHistory } from '../lib/watchHistory';
 import type { OtakuServiceStatus } from '../types';
 
@@ -283,6 +284,8 @@ export function HomePage() {
   }, [home.data?.data.featured, ongoing, completed]);
   const feature = features[active] ?? ongoing[0] ?? completed[0] ?? null;
 
+  const hdUrl = useHdArtwork(feature?.title);
+
   useEffect(() => {
     if (active >= features.length) setActive(0);
   }, [active, features.length]);
@@ -356,7 +359,7 @@ export function HomePage() {
               key={item.slug}
               className={`cinema-backdrop ${index === active ? 'is-active' : ''}`}
               style={{
-                '--cinema-banner': `url(${mediaUrl(item.banner || item.poster)})`,
+                '--cinema-banner': `url(${mediaUrl(item.slug === feature?.slug && hdUrl ? hdUrl : (item.banner || item.poster))})`,
                 '--cinema-poster': `url(${mediaUrl(item.poster || item.banner)})`,
                 animationDelay: `${index * -3.5}s`,
                 animationDuration: `${17 + index * 2.5}s`,
@@ -420,7 +423,7 @@ export function HomePage() {
                 {feature.score !== null ? <span className="cinema-score-tag">★ {feature.score.toFixed(1)}</span> : null}
                 <span className="cinema-sub-tag">Sub Indo</span>
               </div>
-              <span className="cinema-art-note">Pilihan tayang / {String(active + 1).padStart(2, '0')}</span>
+              <span className="cinema-art-note">{feature && hdUrl ? 'HD · ' : ''}Pilihan tayang / {String(active + 1).padStart(2, '0')}</span>
             </div>
           ) : null}
         </div>

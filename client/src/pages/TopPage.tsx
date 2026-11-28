@@ -1,10 +1,12 @@
 import { ArrowRight, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { LazyHdImage } from '../components/LazyHdImage';
 import { api } from '../lib/api';
 import { FORMAT_LABELS, formatScore, formatYear, genreLabel } from '../lib/format';
 import { useApi, useDocumentTitle } from '../lib/hooks';
 import { mediaUrl } from '../lib/media';
+import { useHdArtwork } from '../lib/useHdArtwork';
 import { SITE_URL, breadcrumbJsonLd, pageGraph, usePageSeo } from '../lib/seo';
 import type { AnimeSummary, PageMeta } from '../types';
 
@@ -114,6 +116,7 @@ export function TopPage() {
   };
 
   const feature = items[0] ?? null;
+  const hdArtwork = useHdArtwork(feature?.title);
   const rest = items.slice(1);
 
   return (
@@ -197,7 +200,7 @@ export function TopPage() {
             <section className="top-spotlight" aria-labelledby="top-spotlight-title">
               <div className="top-spotlight-media">
                 <img
-                  src={mediaUrl(feature.banner ?? feature.cover)}
+                  src={mediaUrl(hdArtwork ?? feature.banner ?? feature.cover)}
                   alt=""
                   loading="eager"
                   decoding="async"
@@ -245,8 +248,9 @@ export function TopPage() {
                         <Link to={`/anime/${anime.id}`} className="top-row">
                           <span className="top-row-rank">{String(rank).padStart(2, '0')}</span>
                           <span className="top-row-art">
-                            <img
-                              src={mediaUrl(anime.banner ?? anime.cover)}
+                            <LazyHdImage
+                              title={anime.title}
+                              fallback={anime.banner ?? anime.cover}
                               alt=""
                               loading={index < 3 ? 'eager' : 'lazy'}
                               decoding="async"

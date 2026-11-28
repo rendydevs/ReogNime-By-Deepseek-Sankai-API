@@ -18,6 +18,7 @@ import {
 import { useApi, useDocumentTitle } from '../lib/hooks';
 import { usePageSeo } from '../lib/seo';
 import { mediaUrl } from '../lib/media';
+import { useHdArtwork } from '../lib/useHdArtwork';
 import type { LibraryEntry } from '../types';
 
 function SectionHead({
@@ -79,6 +80,7 @@ export function ArchivePage() {
   const [paused, setPaused] = useState(false);
   const { getEntry, entries, stats } = useLibrary();
   const { open: openLibrary } = useLibraryDialog();
+  const hdArtwork = useHdArtwork(response?.data?.spotlight[active]?.title);
 
   useEffect(() => {
     if (!data?.spotlight.length || paused) return;
@@ -137,7 +139,7 @@ export function ArchivePage() {
         <div className="hero-media">
           {data.spotlight.map((anime, index) => (
             <div className={`hero-slide ${index === active ? 'is-active' : ''}`} key={anime.id} aria-hidden={index !== active}>
-              <img src={mediaUrl(anime.banner ?? anime.cover)} alt={`Ilustrasi ${anime.title}`} loading={index === active ? 'eager' : 'lazy'} decoding="async" />
+              <img src={mediaUrl(index === active && hdArtwork ? hdArtwork : anime.banner ?? anime.cover)} alt={`Ilustrasi ${anime.title}`} loading={index === active ? 'eager' : 'lazy'} decoding="async" />
             </div>
           ))}
           <div className="hero-vignette" />
