@@ -39,8 +39,8 @@ export function BootSplash() {
     setPhase('visible');
     document.documentElement.classList.add('is-booting');
     timers.current = [
-      window.setTimeout(() => setPhase('leaving'), 1_450),
-      window.setTimeout(finish, 2_180),
+      window.setTimeout(() => setPhase('leaving'), 1_050),
+      window.setTimeout(finish, 1_680),
     ];
 
     return () => {

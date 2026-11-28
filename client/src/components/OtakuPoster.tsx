@@ -48,7 +48,10 @@ export function OtakuPoster({ title, poster, className = '', eager = false }: Ot
         <img
           src={poster}
           alt={`Poster ${title}`}
+          width={460}
+          height={690}
           loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : 'low'}
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}

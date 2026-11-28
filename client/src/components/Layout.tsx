@@ -1,5 +1,5 @@
 import { ArrowUp, BookMarked, House, Menu, Moon, Play, Search, Sun, WifiOff, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useLibrary } from '../context/LibraryContext';
 import { useTheme } from '../context/ThemeContext';
@@ -20,6 +20,19 @@ const NAV_ITEMS = [
   { to: '/genres', label: 'Genre' },
   { to: '/all', label: 'A–Z' },
 ];
+
+const ROUTE_PREFETCH: Record<string, () => Promise<unknown>> = {
+  '/ongoing': () => import('../pages/CatalogPage'),
+  '/completed': () => import('../pages/CatalogPage'),
+  '/top': () => import('../pages/TopPage'),
+  '/schedule': () => import('../pages/WatchSchedulePage'),
+  '/genres': () => import('../pages/GenresPage'),
+  '/all': () => import('../pages/AllAnimePage'),
+};
+
+function prefetchRoute(to: string) {
+  void ROUTE_PREFETCH[to]?.();
+}
 
 function isTypingTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
@@ -96,6 +109,9 @@ export function Layout() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) => `nav-link ${isActive ? 'is-active' : ''}`}
+                onMouseEnter={() => prefetchRoute(item.to)}
+                onFocus={() => prefetchRoute(item.to)}
+                onTouchStart={() => prefetchRoute(item.to)}
               >
                 {item.label}
               </NavLink>
@@ -137,7 +153,14 @@ export function Layout() {
         {menuOpen && (
           <nav className="mobile-nav" aria-label="Navigasi seluler">
             {NAV_ITEMS.map((item, index) => (
-              <NavLink key={item.to} to={item.to} className={({ isActive }) => `mobile-nav-link ${isActive ? 'is-active' : ''}`}>
+              <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => `mobile-nav-link ${isActive ? 'is-active' : ''}`}
+              onMouseEnter={() => prefetchRoute(item.to)}
+              onFocus={() => prefetchRoute(item.to)}
+              onTouchStart={() => prefetchRoute(item.to)}
+            >
                 <span className="mobile-nav-index">0{index + 1}</span>
                 {item.label}
               </NavLink>
@@ -189,7 +212,9 @@ export function Layout() {
       <main id="main">
         <div className="route-progress" key={`progress-${location.pathname}${location.search}`} aria-hidden="true" />
         <div className="route-enter" key={`${location.pathname}${location.search}`}>
-          <Outlet />
+          <Suspense fallback={<div className="route-loading" role="status" aria-label="Memuat halaman" />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 
