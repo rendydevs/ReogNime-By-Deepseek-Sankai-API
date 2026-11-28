@@ -273,6 +273,30 @@ Copy `.env.example` and adjust as needed. Server variables are read at runtime; 
 | `OTAKUDESU_API_BASE` | `https://www.sankavollerei.web.id/anime` | Public Otakudesu provider base |
 | `OTAKUDESU_SITEMAP_URL` | `https://otakudesu.or.at/series-sitemap.xml` | Artwork repair sitemap |
 
+## Crypto donations
+
+The header heart, mobile menu, and footer open a **Dukung ReogNime** popup. It supports Indonesian QRIS/e-wallet donations through a hosted provider page, plus crypto:
+
+1. **Rupiah / QRIS** — recommended: [Saweria](https://saweria.co/) or [Trakteer](https://trakteer.id/). The provider hosts the payment page and handles QRIS, e-wallets, and bank transfer; ReogNime never displays a personal account number.
+2. **Crypto provider** — recommended: [NOWPayments](https://nowpayments.io/) (crypto donation page, many chains, no donation API code required). Any provider URL works; the popup just links out.
+3. **Direct crypto wallets** — BTC, ETH, USDT TRC-20, and SOL. The popup shows a QR code and copy button for the selected wallet.
+
+Set these **Vite** variables in `.env` locally and in Vercel → Settings → Environment Variables for production. Redeploy after changing them.
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_DONATION_IDR_PROVIDER_NAME` | Label for the Indonesian provider card (default `Saweria`) |
+| `VITE_DONATION_IDR_URL` | Saweria/Trakteer donation page URL |
+| `VITE_DONATION_IDR_NOTE` | Payment methods shown under the provider name (default `QRIS, e-wallet, transfer bank`) |
+| `VITE_DONATION_PROVIDER_NAME` | Label shown on the crypto provider card (default `NOWPayments`) |
+| `VITE_DONATION_PROVIDER_URL` | Hosted donation page; only `http://` or `https://` URLs are used |
+| `VITE_DONATION_BTC` | Public Bitcoin address |
+| `VITE_DONATION_ETH` | Public Ethereum address |
+| `VITE_DONATION_USDT_TRC20` | Public USDT Tron TRC-20 address |
+| `VITE_DONATION_SOL` | Public Solana address |
+
+The popup only displays channels that are configured. If none are set, it shows a safe empty state and a chat shortcut. QRIS is displayed by the hosted provider page, not as a static personal QR image on ReogNime. **Never put a private key or seed phrase in these variables.** Vite variables are public in the browser bundle; only public receiving addresses belong there.
+
 ## Admin message queue
 
 The hidden admin workspace lives at `/admin`; it is intentionally absent from navigation, `robots.txt`, and the sitemap. Sign-in uses HTTP Basic credentials verified server-side against a scrypt password hash, and the endpoints are rate-limited. There is no admin cookie/session: the password is held only in the admin tab's memory and re-entered after a refresh.

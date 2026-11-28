@@ -1,5 +1,5 @@
-import { ArrowUp, BookMarked, House, Menu, Moon, Play, Search, Sun, WifiOff, X } from 'lucide-react';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { ArrowUp, BookMarked, Heart, House, Menu, Moon, Play, Search, Sun, WifiOff, X } from 'lucide-react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useLibrary } from '../context/LibraryContext';
 import { useTheme } from '../context/ThemeContext';
@@ -10,6 +10,8 @@ import { ChatWidget } from './ChatWidget';
 import { CommandSearch } from './CommandSearch';
 import { Logo } from './Logo';
 import { FooterCredits } from './PartnerCredits';
+
+const DonationDialog = lazy(() => import('./DonationDialog').then(({ DonationDialog: Dialog }) => ({ default: Dialog })));
 
 const NAV_ITEMS = [
   { to: '/', label: 'Beranda', end: true },
@@ -47,6 +49,7 @@ export function Layout() {
   const [showTop, setShowTop] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [donationOpen, setDonationOpen] = useState(false);
   const [footerVisible, setFooterVisible] = useState(false);
   const footerRef = useRef<HTMLElement>(null);
   const location = useLocation();
@@ -133,6 +136,15 @@ export function Layout() {
               {stats.total > 0 && <span className="library-shortcut-badge">{stats.total > 99 ? '99+' : stats.total}</span>}
             </Link>
             <button
+              className="icon-button donation-trigger"
+              onClick={() => setDonationOpen(true)}
+              aria-label="Dukung ReogNime"
+              aria-haspopup="dialog"
+              title="Dukung ReogNime"
+            >
+              <Heart size={18} strokeWidth={1.6} />
+            </button>
+            <button
               className="icon-button theme-toggle"
               onClick={toggleTheme}
               aria-label={`Ganti ke tema ${theme === 'light' ? 'gelap' : 'terang'}`}
@@ -189,6 +201,17 @@ export function Layout() {
             </NavLink>
             <button
               type="button"
+              className="mobile-nav-link mobile-donation-link"
+              onClick={() => {
+                setMenuOpen(false);
+                setDonationOpen(true);
+              }}
+            >
+              <span className="mobile-nav-index">13</span>
+              Dukung ReogNime
+            </button>
+            <button
+              type="button"
               className="mobile-nav-link mobile-chat-link"
               onClick={() => {
                 setMenuOpen(false);
@@ -237,6 +260,14 @@ export function Layout() {
             <p className="footer-made">made by aldi with love</p>
             <p className="footer-source">Data tayangan dari <a href="https://otakudesu.or.at" target="_blank" rel="noreferrer">Otakudesu API</a>.</p>
             <FooterCredits />
+            <button
+              type="button"
+              className="footer-donate"
+              onClick={() => setDonationOpen(true)}
+              aria-haspopup="dialog"
+            >
+              <Heart size={13} strokeWidth={1.7} /> Dukung ReogNime
+            </button>
           </div>
           <div className="footer-links">
             <div>
@@ -301,6 +332,11 @@ export function Layout() {
       )}
 
       <CommandSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {donationOpen ? (
+        <Suspense fallback={null}>
+          <DonationDialog open onClose={() => setDonationOpen(false)} />
+        </Suspense>
+      ) : null}
       {location.pathname !== '/admin' && <ChatWidget />}
     </div>
   );
