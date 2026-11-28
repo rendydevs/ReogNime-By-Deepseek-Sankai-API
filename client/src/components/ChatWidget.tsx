@@ -334,8 +334,8 @@ export function ChatWidget() {
       // Keep the welcome nudge out of the first paint. The floating button
       // already carries the unread dot; the full nudge can arrive later.
       setNudgeVisible(false);
-      const showTimer = window.setTimeout(() => setNudgeVisible(true), 5_000);
-      const hideTimer = window.setTimeout(() => setNudgeVisible(false), 16_000);
+      const showTimer = window.setTimeout(() => setNudgeVisible(true), 20_000);
+      const hideTimer = window.setTimeout(() => setNudgeVisible(false), 14_000);
       return () => {
         window.clearTimeout(showTimer);
         window.clearTimeout(hideTimer);

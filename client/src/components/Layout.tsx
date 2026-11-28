@@ -135,7 +135,7 @@ export function Layout() {
         {menuOpen && (
           <nav className="mobile-nav" aria-label="Navigasi seluler">
             {NAV_ITEMS.map((item, index) => (
-              <NavLink key={item.to} to={item.to} className="mobile-nav-link">
+              <NavLink key={item.to} to={item.to} className={({ isActive }) => `mobile-nav-link ${isActive ? 'is-active' : ''}`}>
                 <span className="mobile-nav-index">0{index + 1}</span>
                 {item.label}
               </NavLink>

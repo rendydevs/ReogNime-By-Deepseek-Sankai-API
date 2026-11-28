@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="id" data-theme="light">
+<html lang="id" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f3ece1" />
+    <meta name="theme-color" content="#111113" />
     <meta
       name="description"
       content="Nonton anime subtitle Indonesia terbaru: tayang, tamat, jadwal rilis, genre, dan pencarian cepat. Streaming sub indo tanpa ribet di ReogNime."
@@ -80,10 +80,10 @@
     <script>
       (() => {
         try {
-          const stored = localStorage.getItem('reognime-theme');
-          const theme = stored === 'light' || stored === 'dark' ? stored : 'light';
+          const stored = localStorage.getItem('reognime-theme-v2');
+          const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
           document.documentElement.dataset.theme = theme;
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1a1713' : '#f3ece1');
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111113' : '#ededeb');
         } catch {}
       })();
     </script>

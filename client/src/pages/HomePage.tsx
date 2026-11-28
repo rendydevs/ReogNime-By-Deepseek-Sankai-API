@@ -1,5 +1,5 @@
 import { Activity, ArrowRight, CalendarDays, ChevronRight, Clock3, Compass, Database, Gauge, Layers3, ListFilter, Play, Search, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { OtakuCard } from '../components/OtakuCard';
 import { OtakuPoster } from '../components/OtakuPoster';
@@ -7,9 +7,10 @@ import { Reveal } from '../components/Reveal';
 import { TitleMarquee } from '../components/TitleMarquee';
 import { ReogMotif } from '../components/ReogMotif';
 import { API_HEALTH_URL, api } from '../lib/api';
-import { dayLabel, formatRelativeTime, otakuStatusLabel } from '../lib/format';
+import { dayLabel, formatRelativeTime, truncate } from '../lib/format';
 import { useApi, useDocumentTitle } from '../lib/hooks';
 import { usePageSeo } from '../lib/seo';
+import { mediaUrl } from '../lib/media';
 import { useWatchHistory } from '../lib/watchHistory';
 import type { OtakuServiceStatus } from '../types';
 
@@ -212,6 +213,7 @@ export function HomePage() {
   const [providerStatus, setProviderStatus] = useState<OtakuServiceStatus | null>(null);
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
   const watchHistory = useWatchHistory();
+  const heroRef = useRef<HTMLElement>(null);
 
   usePageSeo({
     title: 'Nonton Anime Sub Indo Tanpa Ribet — ReogNime',
@@ -270,7 +272,15 @@ export function HomePage() {
 
   const ongoing = home.data?.data.ongoing ?? [];
   const completed = home.data?.data.completed ?? [];
-  const features = useMemo(() => ongoing.slice(0, 4), [ongoing]);
+  const features = useMemo(() => {
+    const pool = [home.data?.data.featured, ...ongoing, ...completed].filter(Boolean) as typeof ongoing;
+    const unique = pool.filter((item, index, list) => list.findIndex((candidate) => candidate.slug === item.slug) === index);
+    // Landscape banners make a much calmer full-bleed stage than an upscaled portrait.
+    // Keep the provider's featured item when it has one; otherwise prefer banner-ready series.
+    return unique
+      .sort((left, right) => Number(Boolean(right.banner)) - Number(Boolean(left.banner)))
+      .slice(0, 4);
+  }, [home.data?.data.featured, ongoing, completed]);
   const feature = features[active] ?? ongoing[0] ?? completed[0] ?? null;
 
   useEffect(() => {
@@ -314,28 +324,111 @@ export function HomePage() {
   return (
     <div className="watch-page home-watch-page">
       <section
-        className={`issue-hero ${paused ? 'is-paused' : ''}`}
+        ref={heroRef}
+        className={`cinema-hero ${paused ? 'is-paused' : ''}`}
+        onPointerMove={(event) => {
+          if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+          const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+          event.currentTarget.style.setProperty('--hero-tilt-x', `${(x * 2.2).toFixed(2)}deg`);
+          event.currentTarget.style.setProperty('--hero-tilt-y', `${(-y * 2.2).toFixed(2)}deg`);
+          event.currentTarget.style.setProperty('--hero-shift-x', `${(x * 9).toFixed(2)}px`);
+          event.currentTarget.style.setProperty('--hero-shift-y', `${(y * 7).toFixed(2)}px`);
+        }}
+        onPointerLeave={(event) => {
+          event.currentTarget.style.setProperty('--hero-tilt-x', '0deg');
+          event.currentTarget.style.setProperty('--hero-tilt-y', '0deg');
+          event.currentTarget.style.setProperty('--hero-shift-x', '0px');
+          event.currentTarget.style.setProperty('--hero-shift-y', '0px');
+        }}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocusCapture={() => setPaused(true)}
         onBlurCapture={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
         }}
+        aria-label="Sorotan anime"
       >
-        <div className="issue-halftone" aria-hidden="true" />
-        <ReogMotif className="issue-motif" />
-        <div className="container issue-hero-grid">
-          <div className="issue-meta">
-            <span>ReogNime / Edisi 11 · 2026</span>
-            <span>Anime sub Indo</span>
+        <div className="cinema-motion" aria-hidden="true">
+          {features.map((item, index) => (
+            <div
+              key={item.slug}
+              className={`cinema-backdrop ${index === active ? 'is-active' : ''}`}
+              style={{
+                '--cinema-banner': `url(${mediaUrl(item.banner || item.poster)})`,
+                '--cinema-poster': `url(${mediaUrl(item.poster || item.banner)})`,
+                animationDelay: `${index * -3.5}s`,
+                animationDuration: `${17 + index * 2.5}s`,
+              } as CSSProperties}
+            />
+          ))}
+          <div className="cinema-aurora cinema-aurora-a" />
+          <div className="cinema-aurora cinema-aurora-b" />
+          <div className="cinema-speedlines" />
+        </div>
+        <div className="cinema-shade" aria-hidden="true" />
+        <div className="cinema-grain" aria-hidden="true" />
+        <ReogMotif className="cinema-motif" />
+
+        <div className="container cinema-layout">
+          <div className="cinema-copy" key={feature?.slug ?? 'fallback'}>
+            <div className="cinema-kicker">
+              <span className="cinema-live"><span className="marquee-dot" /> Sedang tayang</span>
+              {feature?.genres?.[0]?.name ? <span>{feature.genres[0].name}</span> : null}
+              <span>{feature?.type ?? 'Anime'}</span>
+            </div>
+
+            {feature ? (
+              <>
+                <h1>{feature.title}</h1>
+                <div className="cinema-meta">
+                  {feature.score !== null ? <span className="cinema-score">★ {feature.score.toFixed(1)}</span> : null}
+                  {feature.episodes !== null ? <span>{feature.episodes} episode</span> : null}
+                  {feature.releaseDay ? <span>{dayLabel(feature.releaseDay)}</span> : null}
+                  {feature.studios?.[0] ? <span>{feature.studios[0]}</span> : null}
+                </div>
+                <p className="cinema-synopsis">
+                  {feature.synopsis?.[0]
+                    ? truncate(feature.synopsis[0], 235)
+                    : 'Subtitle Indonesia, daftar episode lengkap, dan pilihan server pemutar.'}
+                </p>
+                <div className="cinema-actions">
+                  <Link to={`/watch/anime/${feature.slug}`} className="cinema-primary">
+                    <Play size={16} fill="currentColor" /> Tonton sekarang
+                  </Link>
+                  <Link to="/schedule" className="cinema-secondary">
+                    <CalendarDays size={15} /> Jadwal rilis
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <h1>Nonton anime, <span>nggak usah ribet.</span></h1>
+                <p className="cinema-synopsis">
+                  Katalog tayang dan tamat, jadwal mingguan, dan pemutar episode. Cari judulnya, atau pilih dari daftar di bawah.
+                </p>
+              </>
+            )}
           </div>
-          <div className="issue-hero-copy">
-            <h1>Nonton anime,<br /><span>nggak usah ribet.</span></h1>
-            <p className="issue-lede">
-              Katalog tayang dan tamat, jadwal mingguan, dan pemutar episode.
-              Cari judulnya, atau pilih dari daftar di bawah.
-            </p>
-            <form className="issue-search" onSubmit={search}>
+
+          {feature ? (
+            <div className="cinema-art">
+              <div className="cinema-orbit" aria-hidden="true" />
+              <div className="cinema-poster">
+                <OtakuPoster title={feature.title} poster={feature.poster} eager />
+                {feature.score !== null ? <span className="cinema-score-tag">★ {feature.score.toFixed(1)}</span> : null}
+                <span className="cinema-sub-tag">Sub Indo</span>
+              </div>
+              <span className="cinema-art-note">Pilihan tayang / {String(active + 1).padStart(2, '0')}</span>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="container cinema-dock">
+          <div className="cinema-tools">
+            <p className="cinema-tagline">Nonton anime, <em>nggak usah ribet.</em></p>
+            <form className="cinema-search" onSubmit={search}>
               <Search size={18} strokeWidth={1.8} />
               <input
                 value={query}
@@ -346,7 +439,7 @@ export function HomePage() {
               />
               <button type="submit">Cari</button>
             </form>
-            <nav className="issue-quick" aria-label="Jelajahi katalog">
+            <nav className="cinema-quick" aria-label="Jelajahi katalog">
               <Link to="/ongoing">Tayang <span>{ongoing.length}</span></Link>
               <Link to="/completed">Tamat <span>{completed.length}</span></Link>
               <Link to="/genres">Genre</Link>
@@ -356,62 +449,22 @@ export function HomePage() {
             </nav>
           </div>
 
-          {feature ? (
-            <aside className="issue-feature" aria-label="Sorotan tayang">
-              <div className="issue-feature-head">
-                <span><span className="marquee-dot" /> Sedang tayang</span>
-                <span>{String(active + 1).padStart(2, '0')} / {String(features.length).padStart(2, '0')}</span>
-              </div>
-              <div className="issue-feature-frame">
-                <div className="issue-feature-poster">
-                  <OtakuPoster title={feature.title} poster={feature.poster} eager />
-                  <span>Sub Indo</span>
-                </div>
-                <div className="issue-feature-copy">
-                  <p className="issue-feature-kicker">Pilihan tayang</p>
-                  <h2>{feature.title}</h2>
-                  <div className="issue-feature-meta">
-                    <span>{otakuStatusLabel(feature.status)}</span>
-                    {feature.episodes !== null && <span>{feature.episodes} episode</span>}
-                    {feature.releaseDay && <span>{dayLabel(feature.releaseDay)}</span>}
-                  </div>
-                  <p className="issue-feature-note">
-                    {feature.latestReleaseDate ? `Diperbarui ${feature.latestReleaseDate}.` : 'Subtitle Indonesia dan daftar episode lengkap.'}
-                  </p>
-                  <div className="issue-feature-actions">
-                    <Link to={`/watch/anime/${feature.slug}`} className="button button-primary">
-                      <Play size={14} fill="currentColor" /> Lihat seri
-                    </Link>
-                    <Link to="/schedule" className="issue-calendar" aria-label="Jadwal rilis">
-                      <CalendarDays size={16} />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-              {features.length > 1 ? (
-                <div className="issue-pager" aria-label="Anime tayang pilihan">
-                  {features.map((item, index) => (
-                    <button
-                      key={item.slug}
-                      type="button"
-                      className={index === active ? 'is-active' : ''}
-                      onClick={() => setActive(index)}
-                      aria-label={`Sorotan ${item.title}`}
-                      aria-current={index === active}
-                    >
-                      <span>{String(index + 1).padStart(2, '0')}</span>
-                      <span className="issue-pager-line"><span /></span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-              <a className="issue-status" href="/developers">
-                <span className={`issue-status-dot is-${apiStatus.phase}`} aria-hidden="true" />
-                API {apiStatus.phase === 'online' ? `${apiStatus.ms} ms` : apiStatus.phase === 'offline' ? 'luring' : 'cek'}
-                <span className="issue-status-rule" />
-                <Link to="/schedule">Jadwal tayang</Link>
-              </a>
-            </aside>
+          {features.length > 1 ? (
+            <div className="cinema-pager" aria-label="Anime tayang pilihan">
+              {features.map((item, index) => (
+                <button
+                  key={item.slug}
+                  type="button"
+                  className={index === active ? 'is-active' : ''}
+                  onClick={() => setActive(index)}
+                  aria-label={`Sorotan ${item.title}`}
+                  aria-current={index === active}
+                >
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <span className="cinema-pager-line"><span /></span>
+                </button>
+              ))}
+            </div>
           ) : null}
         </div>
       </section>
