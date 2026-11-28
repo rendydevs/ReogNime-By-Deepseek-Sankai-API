@@ -23869,3 +23869,362 @@ body {
   background: #fff;
   color: #17130a;
 }
+
+/* =========================================================
+   BOOT SPLASH + ROUTE MOTION
+   ReogNime logomark reveal, then a two-panel curtain lift.
+   ========================================================= */
+
+html.is-booting,
+html.is-booting body {
+  overflow: hidden;
+}
+
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #0a0a0c;
+  color: #f6f3eb;
+  transition: background-color 0.12s ease 0.5s;
+}
+
+.boot-splash::before,
+.boot-splash::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: -2;
+  display: block;
+  height: 51%;
+  background: #0a0a0c;
+  content: '';
+  transition: transform 0.72s cubic-bezier(1, 0, 0.55, 1) 0.5s;
+}
+
+.boot-splash::before {
+  top: 0;
+  transform-origin: top;
+}
+
+.boot-splash::after {
+  bottom: 0;
+  transform-origin: bottom;
+}
+
+.boot-splash.is-leaving {
+  pointer-events: none;
+  background-color: transparent;
+}
+
+.boot-splash.is-leaving::before,
+.boot-splash.is-leaving::after {
+  transform: scaleY(0);
+}
+
+.boot-glow {
+  position: absolute;
+  width: min(72vw, 760px);
+  height: min(72vw, 760px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(227, 60, 60, 0.18), transparent 65%);
+  filter: blur(24px);
+  animation: boot-glow 2.2s var(--ease-soft) both;
+}
+
+.boot-glow::after {
+  position: absolute;
+  inset: 28%;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 50%;
+  content: '';
+}
+
+.boot-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 19px;
+  transition: opacity 0.35s ease, transform 0.45s var(--ease-smooth), clip-path 0.45s var(--ease-smooth);
+}
+
+.boot-splash.is-leaving .boot-center {
+  opacity: 0;
+  transform: scale(0.96);
+  clip-path: inset(46% 0 46% 0);
+}
+
+.boot-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.boot-logo-mark {
+  width: 72px;
+  height: 72px;
+  border: 0;
+  border-radius: 19px;
+  background: #f4f2ed;
+  color: #121215;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+  animation: boot-logo 0.85s var(--ease-smooth) both;
+}
+
+.boot-logo-mark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.boot-brand-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.boot-word {
+  display: flex;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+
+.boot-word > span {
+  display: inline-block;
+  animation: boot-word 0.72s var(--ease-smooth) both;
+}
+
+.boot-word > span + span {
+  animation-delay: 0.09s;
+}
+
+.boot-word-accent {
+  color: var(--accent);
+}
+
+.boot-kana {
+  color: rgba(246, 243, 235, 0.46);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.boot-rule {
+  display: block;
+  width: 190px;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(246, 243, 235, 0.17);
+}
+
+.boot-rule > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: boot-rule 1.35s var(--ease-smooth) 0.18s both;
+}
+
+.boot-caption {
+  color: rgba(246, 243, 235, 0.44);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  animation: boot-caption 0.65s ease 0.35s both;
+}
+
+.boot-skip {
+  position: absolute;
+  right: 28px;
+  bottom: 26px;
+  padding: 8px 12px;
+  border: 1px solid rgba(246, 243, 235, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(246, 243, 235, 0.52);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.boot-skip:hover {
+  border-color: rgba(246, 243, 235, 0.48);
+  color: #fff;
+}
+
+.boot-corner {
+  position: absolute;
+  bottom: 28px;
+  color: rgba(246, 243, 235, 0.36);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.boot-corner-left {
+  left: 28px;
+}
+
+.boot-corner-right {
+  right: 28px;
+}
+
+@keyframes boot-logo {
+  from { opacity: 0; transform: scale(0.7) rotate(-8deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes boot-word {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes boot-rule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes boot-caption {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes boot-glow {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* A new document gets a short, readable entrance; the tab bar stays fixed. */
+.route-progress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 80;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), #ff7c6c);
+  pointer-events: none;
+  transform-origin: left;
+  animation: route-progress 0.7s var(--ease-smooth) both;
+}
+
+.route-enter {
+  animation: route-enter 0.46s var(--ease-smooth);
+}
+
+html.is-booting .route-progress {
+  display: none;
+}
+
+@keyframes route-progress {
+  0% { opacity: 1; transform: scaleX(0); }
+  68% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@keyframes route-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (max-width: 560px) {
+  .boot-logo-mark {
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+  }
+
+  .boot-brand {
+    gap: 12px;
+  }
+
+  .boot-word {
+    font-size: 39px;
+  }
+
+  .boot-rule {
+    width: 150px;
+  }
+
+  .boot-caption {
+    font-size: 7px;
+    letter-spacing: 0.06em;
+  }
+
+  .boot-skip {
+    right: 16px;
+    bottom: 18px;
+  }
+
+  .boot-corner {
+    bottom: 20px;
+  }
+
+  .boot-corner-left {
+    left: 16px;
+  }
+
+  .boot-corner-right {
+    right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-splash {
+    display: none;
+  }
+
+  .route-progress,
+  .route-enter {
+    animation: none;
+  }
+}
+
+.boot-corner-right {
+  top: 28px;
+  bottom: auto;
+}
+
+.boot-skip {
+  bottom: 26px;
+}
+
+@media (max-width: 560px) {
+  .boot-corner-right {
+    top: 20px;
+    right: 16px;
+  }
+
+  .boot-skip {
+    bottom: 18px;
+  }
+}
+
+.boot-logo-mark .logo-crown path {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: boot-crown 0.95s var(--ease-smooth) 0.16s forwards;
+}
+
+@keyframes boot-crown {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-logo-mark .logo-crown path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

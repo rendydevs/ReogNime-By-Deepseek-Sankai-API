@@ -5,6 +5,7 @@ import { useLibrary } from '../context/LibraryContext';
 import { useTheme } from '../context/ThemeContext';
 import { OPENAPI_URL } from '../lib/api';
 import { useOnlineStatus } from '../lib/hooks';
+import { BootSplash } from './BootSplash';
 import { ChatWidget } from './ChatWidget';
 import { CommandSearch } from './CommandSearch';
 import { Logo } from './Logo';
@@ -83,6 +84,7 @@ export function Layout() {
 
   return (
     <div className="site-shell">
+      <BootSplash />
       <a href="#main" className="skip-link">Lewati ke konten</a>
       <header className="site-header">
         <div className="header-inner">
@@ -185,7 +187,10 @@ export function Layout() {
       )}
 
       <main id="main">
-        <Outlet />
+        <div className="route-progress" key={`progress-${location.pathname}${location.search}`} aria-hidden="true" />
+        <div className="route-enter" key={`${location.pathname}${location.search}`}>
+          <Outlet />
+        </div>
       </main>
 
       {showTop && !menuOpen && !footerVisible && (

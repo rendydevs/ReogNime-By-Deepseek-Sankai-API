@@ -2,10 +2,9 @@ import { Link } from 'react-router-dom';
 
 const JAPANESE_FONT = "'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', sans-serif";
 
-export function Logo({ onClick }: { onClick?: () => void }) {
+export function LogoMark({ className = '' }: { className?: string }) {
   return (
-    <Link to="/" className="logo" onClick={onClick} aria-label="Beranda ReogNime">
-      <span className="logo-mark" aria-hidden="true">
+    <span className={`logo-mark ${className}`.trim()} aria-hidden="true">
         <svg viewBox="0 0 40 40" fill="none">
           <g className="logo-crown" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" fill="none">
             <path d="M8.5 16.5c.8-4.6 3.6-8.5 7.8-10.4" />
@@ -32,7 +31,14 @@ export function Logo({ onClick }: { onClick?: () => void }) {
           </text>
           <path d="M5 31.5l4.2-1.6M6.5 35l4-1.6M35 31.5l-4.2 1.6M33.5 35l-4-1.6" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" opacity="0.5" />
         </svg>
-      </span>
+    </span>
+  );
+}
+
+export function Logo({ onClick }: { onClick?: () => void }) {
+  return (
+    <Link to="/" className="logo" onClick={onClick} aria-label="Beranda ReogNime">
+      <LogoMark />
       <span className="logo-word">ReogNime</span>
       <span className="logo-kana" lang="ja">れおぐ</span>
       <span className="logo-tag">Sub Indo</span>
